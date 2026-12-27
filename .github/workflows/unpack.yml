@@ -1,0 +1,20 @@
+name: Unpack assets
+on:
+  push:
+    branches: [main]
+    paths: ["setup/b.txt"]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat setup/*.txt | while read -r name data; do echo "$data" | base64 -d > "$name"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq setup
+          git add -A
+          git commit -m "Add font and icons"
+          git push
