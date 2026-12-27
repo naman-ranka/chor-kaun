@@ -1,20 +1,24 @@
-name: Unpack assets
+name: Build assets
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: ["setup/b.txt"]
+    paths: ["tools/**"]
 permissions:
   contents: write
 jobs:
-  unpack:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cat setup/*.txt | while read -r name data; do echo "$data" | base64 -d > "$name"; done
+          curl -fsSo baloo2.woff2 https://fonts.gstatic.com/s/baloo2/v23/wXKrE3kTposypRyd51jcAM4olXc.woff2
+          echo "2e9420db49d01d76a7b8a38ef22ec9c45305d9f15fafa370389b7bf467658fc3  baloo2.woff2" | sha256sum -c
+          python3 -m venv .venv
+          .venv/bin/pip install -q playwright pillow
+          .venv/bin/python tools/icons.py
+          rm -rf .venv
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -rq setup
-          git add -A
-          git commit -m "Add font and icons"
-          git push
+          git add baloo2.woff2 '*.png'
+          git diff --cached --quiet || { git commit -m "Add font and icons"; git push; }
